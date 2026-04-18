@@ -13,3 +13,8 @@ dependencies = [
 pyglotaran = { path = "external/pyglotaran", editable = true }
 pyglotaran-extras = { path = "external/pyglotaran-extras", editable = true }
 pygta-local-extras = { path = "pygta-local-extras", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]

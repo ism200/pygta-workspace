@@ -412,3 +412,4 @@ external/
 **/*result*/**/*.nc
 *.zip
 *.7z
+*.patch
