@@ -412,7 +412,3 @@ external/
 **/*result*/**/*.nc
 *.zip
 *.7z
-
-# Template-only bootstrap artifacts. bootstrap.py removes these entries in derived workspaces.
-.python-version
-uv.lock
