@@ -410,6 +410,8 @@ external/
 **/results/*.nc
 **/result/*.nc
 **/*result*/**/*.nc
+**/2026*/**/*.nc
 *.zip
 *.7z
 *.patch
+AnnaCalabritto/

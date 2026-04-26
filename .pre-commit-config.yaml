@@ -26,14 +26,14 @@ repos:
 
   # Strip notebook outputs before committing
   - repo: https://github.com/kynan/nbstripout
-    rev: 186d22f
+    rev: 0.9.1
     hooks:
       - id: nbstripout
         args: [--drop-empty-cells]
 
   # Python formatting and linting (non-notebook)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.1
+    rev: v0.15.12
     hooks:
       - id: ruff
         name: "ruff sort imports"
@@ -47,7 +47,7 @@ repos:
 
   # Notebook formatting and linting
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.1
+    rev: v0.15.12
     hooks:
       - id: ruff
         name: "ruff sort imports notebooks"
@@ -67,7 +67,7 @@ repos:
 
   # Spell checking
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.1
+    rev: v2.4.2
     hooks:
       - id: codespell
         types: [file]
