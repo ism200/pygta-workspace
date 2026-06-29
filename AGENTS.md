@@ -8,6 +8,7 @@ See also: [CONTRIBUTING.md](CONTRIBUTING.md), [CODING_GUIDELINES.md](CODING_GUID
 - Analysis work stays in project folders at the repository root, or in `local` or in `projects`; keep notebooks, model YAML, data, and results with the project they belong to.
 - Reusable helper code goes in [pygta-local-extras](pygta-local-extras) unless the user
   explicitly asks for an upstream change.
+- Searching/reading under external is allowed for diagnostics and code investigation.
 - Do not modify anything under [external](external) unless the user explicitly asks for an
   upstream change.
 

@@ -4,9 +4,15 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "ipykernel>=7.2.0",
+    "nbconvert>=7.17.1",
+    "pandoc>=2.4",
     "pyglotaran",
     "pyglotaran-extras",
     "pygta-local-extras",
+    "isort==8.0.1",
+    "pip==25.3",
+    "pre-commit==4.6.0",
+    "pytest",
 ]
 
 [tool.uv.sources]
@@ -16,5 +22,6 @@ pygta-local-extras = { path = "pygta-local-extras", editable = true }
 
 [dependency-groups]
 dev = [
+    "pre-commit>=4.3.0",
     "pytest>=9.0.3",
 ]
