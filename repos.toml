@@ -6,9 +6,9 @@ fallback_branch = "main"
 [[core]]
 name = "pyglotaran"
 directory = "pyglotaran"
-preferred_owner = "jsnel"
+preferred_owner = "ism200"
 repo = "pyglotaran"
-branch = "experimental/clp-se"
+branch = "scale_list"
 is_python_package = true
 include_in_uv_workspace = true
 notes = "Core editable dependency."
@@ -16,7 +16,7 @@ notes = "Core editable dependency."
 [[core]]
 name = "pyglotaran-extras"
 directory = "pyglotaran-extras"
-preferred_owner = "jsnel"
+preferred_owner = "ism200"
 repo = "pyglotaran-extras"
 branch = "new-kinetic-scheme-visualizer-2"
 is_python_package = true
