@@ -33,6 +33,7 @@ _IRF_COMPONENT_LABEL_RE = re.compile(
     r"^(?P<prefix>.+)\.(?P<family>center|scale|width)(?P<suffix>\d+)$"
 )
 _SHIFT_CONV_WL_LABEL_RE = re.compile(r"^.+\.(?P<kind>shift|convwidth)(?P<wl>\d+)$")
+_CONVWIDTH_LABEL_RE = re.compile(r"(^|\.)convwidth\d*$")
 _IRF_SHAPE_LABEL_SUBSTRINGS = (
     "close.center",
     "close.scale",
@@ -1657,6 +1658,8 @@ def _apply_transformed_values(parameters: object, transformed_values: dict[str, 
         if hasattr(param, "value"):
             try:
                 param.value = float(new_value)
+                if _is_convwidth_parameter_label(label) and hasattr(param, "vary"):
+                    param.vary = True
                 updated_labels.add(label)
                 continue
             except Exception:
@@ -1688,6 +1691,8 @@ def _apply_transformed_values(parameters: object, transformed_values: dict[str, 
             mask = df["label"].astype(str) == label
             if mask.any():
                 df.loc[mask, "value"] = float(new_value)
+                if "vary" in df.columns and _is_convwidth_parameter_label(label):
+                    df.loc[mask, "vary"] = True
                 updated_labels.add(label)
     else:
         index_labels = df.index.astype(str)
@@ -1695,6 +1700,8 @@ def _apply_transformed_values(parameters: object, transformed_values: dict[str, 
             mask = index_labels == label
             if mask.any():
                 df.loc[mask, "value"] = float(new_value)
+                if "vary" in df.columns and _is_convwidth_parameter_label(label):
+                    df.loc[mask, "vary"] = True
                 updated_labels.add(label)
 
     if len(updated_labels) == len(transformed_values):
@@ -1726,6 +1733,12 @@ def _find_conv_multi_multi_gaussian_irfs(model: object) -> dict[str, dict]:
             }
 
     return irf_config
+
+
+def _is_convwidth_parameter_label(label: str) -> bool:
+    """Return whether a parameter label represents a convwidth parameter."""
+
+    return _CONVWIDTH_LABEL_RE.search(label) is not None
 
 
 def _flatten_nested_params(param_list: list) -> list[str]:
@@ -1952,6 +1965,8 @@ def _write_transformed_parameters(
                     label = row["label"]
                     if label in transformed_values:
                         df.at[idx, "value"] = transformed_values[label]
+                        if "vary" in df.columns and _is_convwidth_parameter_label(str(label)):
+                            df.at[idx, "vary"] = "True"
 
                 # Write back, then fix the header to match original
                 df.to_csv(output_path, index=False, sep=",", float_format="%.17g", na_rep="None")
@@ -1984,6 +1999,8 @@ def _write_transformed_parameters(
                     mask = df["label"].astype(str) == label
                     if mask.any():
                         df.loc[mask, "value"] = new_value
+                        if "vary" in df.columns and _is_convwidth_parameter_label(label):
+                            df.loc[mask, "vary"] = "True"
 
                 df.to_csv(output_path, index=False, sep=",", float_format="%.17g", na_rep="None")
                 return
@@ -2000,7 +2017,13 @@ def _write_transformed_parameters(
         else:
             value = None
 
-        df_data.append({"label": label, "value": value})
+        df_data.append(
+            {
+                "label": label,
+                "value": value,
+                "vary": "True" if _is_convwidth_parameter_label(str(label)) else None,
+            }
+        )
 
     df = pd.DataFrame(df_data)
     df.to_csv(output_path, index=False, sep=",", float_format="%.17g", na_rep="None")

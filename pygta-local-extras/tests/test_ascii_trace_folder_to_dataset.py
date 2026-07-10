@@ -46,8 +46,7 @@ def test_ascii_trace_folder_to_dataset_irf_loads_multi_trace_range_files(tmp_pat
         " ".join(str(value + column * 100) for column in range(5)) for value in range(7500)
     )
     rows_710_750 = "\n".join(
-        " ".join(str(value + 1000 + column * 100) for column in range(5))
-        for value in range(7500)
+        " ".join(str(value + 1000 + column * 100) for column in range(5)) for value in range(7500)
     )
 
     (tmp_path / "2433closed660-700.txt").write_text(f"{header}\n{rows_660_700}\n")

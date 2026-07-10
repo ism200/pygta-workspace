@@ -719,7 +719,7 @@ def _coarsen_dataset_logarithmic_poisson(
         mid = block_size // 2
         coarse_times.append(late_times[idx + mid])
         coarse_data.append(block_sum / block_size)
-        coarse_weight.append(1.0 / np.sqrt(np.maximum(block_sum, minimum_counts)) )
+        coarse_weight.append(1.0 / np.sqrt(np.maximum(block_sum, minimum_counts)))
         idx += block_size
 
     if idx < late_count:
@@ -728,7 +728,7 @@ def _coarsen_dataset_logarithmic_poisson(
         block_sum = block.sum(axis=0)
         coarse_times.append(late_times[idx + (block_size // 2)])
         coarse_data.append(block_sum / block_size)
-        coarse_weight.append(1.0 / np.sqrt(np.maximum(block_sum, minimum_counts)) )
+        coarse_weight.append(1.0 / np.sqrt(np.maximum(block_sum, minimum_counts)))
 
     early_weight = 1.0 / np.sqrt(np.maximum(early_data, minimum_counts))
 

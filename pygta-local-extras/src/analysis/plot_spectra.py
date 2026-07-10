@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import numpy as np
-
 from pyglotaran_extras.config.plot_config import use_plot_config
 from pyglotaran_extras.plotting.style import PlotStyle
 from pyglotaran_extras.plotting.utils import add_cycler_if_not_none
@@ -15,7 +14,6 @@ if TYPE_CHECKING:
     import xarray as xr
     from cycler import Cycler
     from matplotlib.axes import Axes
-
     from pyglotaran_extras.types import UnsetType
 
 
@@ -118,7 +116,7 @@ def plot_sas(
         List of species to plot. If None, plot all species. Defaults to None.
     scale_factors : dict[str, float] | None
         Dictionary of species to scale and their corresponding factors. Defaults to None.
-    NB The current implementation of the plot_sas function does only apply scale factors when 
+    NB The current implementation of the plot_sas function does only apply scale factors when
     selected_species is not None. This is because the check for scale_factors is nested within the if selected_species is not None condition.
     """
     add_cycler_if_not_none(ax, cycler)
@@ -127,7 +125,9 @@ def plot_sas(
     ]
     for key in reversed(keys):
         sas = res[key]
-        species_to_plot = selected_species if selected_species is not None else sas.coords["species"]
+        species_to_plot = (
+            selected_species if selected_species is not None else sas.coords["species"]
+        )
         for zorder, species in zip(range(100)[::-1], species_to_plot, strict=False):
             data = sas.sel(species=species)
             if scale_factors and species in scale_factors:
@@ -136,6 +136,7 @@ def plot_sas(
     ax.set_title(title)
     if show_zero_line is True:
         ax.axhline(0, color="k", linewidth=1)
+
 
 @use_plot_config(exclude_from_config=("cycler",))
 def plot_norm_sas(
@@ -169,10 +170,12 @@ def plot_norm_sas(
     ]
     for key in keys:
         sas = res[key]
-        species_to_plot = selected_species if selected_species is not None else sas.coords["species"]
+        species_to_plot = (
+            selected_species if selected_species is not None else sas.coords["species"]
+        )
         for zorder, species in zip(range(100)[::-1], species_to_plot, strict=False):
             data = sas.sel(species=species)
-            (data/ np.abs(data).max(dim="spectral")).plot.line(x="spectral", ax=ax, zorder=zorder)
+            (data / np.abs(data).max(dim="spectral")).plot.line(x="spectral", ax=ax, zorder=zorder)
         # for zorder, species in zip(range(100)[::-1], sas.coords["species"], strict=False):
         #     (sas / np.abs(sas).max(dim="spectral")).sel(species=species).plot.line(
         #         x="spectral", ax=ax, zorder=zorder

@@ -28,7 +28,7 @@ def plot_concentrations(
     cycler: Cycler | None = PlotStyle().cycler,
     title: str = "Concentrations",
     selected_species: list[str] | None = None,
-    linetype: str = '-'
+    linetype: str = "-",
 ) -> None:
     """Plot traces on the given axis ``ax``.
 
@@ -75,7 +75,9 @@ def plot_concentrations(
         traces = traces.sel(species=selected_species)
 
     if "spectral" in traces.coords:
-        traces.sel(spectral=center_λ, method="nearest").plot.line(x="time", ax=ax, linestyle=linetype)
+        traces.sel(spectral=center_λ, method="nearest").plot.line(
+            x="time", ax=ax, linestyle=linetype
+        )
     else:
         traces.plot.line(x="time", ax=ax, linestyle=linetype)
     ax.set_title(title)

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import numpy as np
 import xarray as xr
-
 from glotaran.io.prepare_dataset import add_svd_to_dataset
 
 
@@ -55,7 +54,7 @@ def _svd_on(ds: xr.Dataset, name: str, label: str) -> bool:
     bad_spectral_idx = np.where(bad.any(axis=time_axis))[0]
     bad_time_idx = np.where(bad.any(axis=spectral_axis))[0]
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"[{label}] '{name}' dims={dims}, shape={da.shape}")
     print(f"  {bad.sum()} non-finite / {bad.size} total ({100 * bad.mean():.1f}%)")
     print(
@@ -87,7 +86,7 @@ def _svd_on(ds: xr.Dataset, name: str, label: str) -> bool:
             ax.set_xlabel("time")
         plt.tight_layout()
         plt.show()
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
     return False
 
 
@@ -243,7 +242,9 @@ def drop_scatter(ds: xr.Dataset, scatter_labels: list[str]) -> xr.Dataset:
             filtered_a_matrix,
             dims=species_dim,
         )
-        transpose_dims = tuple(dim for dim in ("spectral", component_dim) if dim in rebuilt_das.dims)
+        transpose_dims = tuple(
+            dim for dim in ("spectral", component_dim) if dim in rebuilt_das.dims
+        )
         ds[das_name] = rebuilt_das.transpose(*transpose_dims)
 
     decay_coord_prefixes = (
@@ -298,7 +299,9 @@ def collect_irf_datasets(
         Concatenated IRF dataset with spectral coordinates aligned to the
         kinetic data.
     """
-    irf_pairs = sorted([(key, val) for key, val in result_data.items() if key.startswith(irf_prefix)])
+    irf_pairs = sorted(
+        [(key, val) for key, val in result_data.items() if key.startswith(irf_prefix)]
+    )
     return xr.concat(
         [
             drop_svd(val).isel(spectral=0, drop=False).assign_coords({"spectral": [sc]})

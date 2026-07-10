@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import xarray as xr
 from pygta_local_extras.analysis import initial_concentration_table
@@ -28,6 +30,37 @@ def _make_a_matrix_dataset(
             },
         )
     return xr.Dataset(data_vars)
+
+
+@dataclass
+class _DummyParameter:
+    value: float
+
+
+@dataclass
+class _DummyDatasetModel:
+    megacomplex: list[str]
+    megacomplex_scale: list[str] | None = None
+
+
+@dataclass
+class _DummyModel:
+    dataset: dict[str, _DummyDatasetModel]
+
+
+class _DummyParameters:
+    def __init__(self, values: dict[str, float]):
+        self._values = values
+
+    def get(self, label: str) -> _DummyParameter:
+        return _DummyParameter(self._values[label])
+
+
+@dataclass
+class _DummyResult:
+    data: dict[str, xr.Dataset]
+    model: _DummyModel
+    optimized_parameters: _DummyParameters
 
 
 def test_initial_concentration_table_collects_dataset_rows() -> None:
@@ -109,3 +142,57 @@ def test_selected_initial_concentration_table_passes_omit() -> None:
     assert table.loc["open", "s1"] == 95.0
     assert table.loc["open", "oscatfoo"] == 0.0
     assert table.loc["open", "s5"] == 35.0
+
+
+def test_initial_concentration_table_applies_megacomplex_scale_from_result() -> None:
+    result = _DummyResult(
+        data={
+            "state2": _make_a_matrix_dataset(
+                megacomplexes=[
+                    ("complex1", ["s1", "s2"], [100.0, 20.0]),
+                    ("complex2", ["s1", "s2"], [5.0, 10.0]),
+                ]
+            ),
+        },
+        model=_DummyModel(
+            dataset={
+                "state2": _DummyDatasetModel(
+                    megacomplex=["complex1", "complex2"],
+                    megacomplex_scale=["scalem.state2.1", "scalem.state2.2"],
+                )
+            }
+        ),
+        optimized_parameters=_DummyParameters({"scalem.state2.1": 2.0, "scalem.state2.2": 3.0}),
+    )
+
+    table = initial_concentration_table(result)
+
+    assert table.loc["state2", "s1"] == 215.0
+    assert table.loc["state2", "s2"] == 70.0
+
+
+def test_selected_initial_concentration_table_applies_megacomplex_scale_from_result() -> None:
+    result = _DummyResult(
+        data={
+            "state2": _make_a_matrix_dataset(
+                megacomplexes=[
+                    ("complex1", ["s1", "s4"], [10.0, 30.0]),
+                    ("complex2", ["s1", "s4"], [1.0, 2.0]),
+                ]
+            ),
+        },
+        model=_DummyModel(
+            dataset={
+                "state2": _DummyDatasetModel(
+                    megacomplex=["complex1", "complex2"],
+                    megacomplex_scale=["scalem.state2.1", "scalem.state2.2"],
+                )
+            }
+        ),
+        optimized_parameters=_DummyParameters({"scalem.state2.1": 4.0, "scalem.state2.2": 0.5}),
+    )
+
+    table = selected_initial_concentration_table(result, ["s1", "s4"])
+
+    assert table.loc["state2", "s1"] == 40.5
+    assert table.loc["state2", "s4"] == 121.0

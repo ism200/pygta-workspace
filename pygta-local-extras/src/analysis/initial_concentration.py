@@ -24,6 +24,7 @@ def initial_concentration_table(
     """
 
     result_map = _result_dataset_mapping(result)
+    scale_map = _megacomplex_scale_mapping(result)
     omitted_species = {str(species_name) for species_name in (omit or [])}
     species_order: list[str] = []
     rows: list[dict[str, float | str]] = []
@@ -52,7 +53,7 @@ def initial_concentration_table(
             for species_name, initial_value in zip(species, initial_values, strict=False):
                 if species_name in omitted_species:
                     continue
-                value = float(initial_value)
+                value = float(initial_value) * scale_map.get((dataset_name, mc_suffix), 1.0)
                 row[species_name] = float(row.get(species_name, 0.0)) + value
                 if species_name not in species_order:
                     species_order.append(species_name)
@@ -120,7 +121,7 @@ def _multiplier_mapping(
     multipliers: Mapping[str, float] | Sequence[float] | float | None,
 ) -> dict[str, float]:
     if multipliers is None:
-        return {species_name: 1.0 for species_name in species}
+        return dict.fromkeys(species, 1.0)
 
     if isinstance(multipliers, Mapping):
         return {
@@ -160,3 +161,87 @@ def _as_dataset(value: object) -> xr.Dataset:
     if isinstance(value, xr.Dataset):
         return value
     raise TypeError("initial concentration helpers require xarray.Dataset inputs")
+
+
+def _megacomplex_scale_mapping(result: object) -> dict[tuple[str, str], float]:
+    """Resolve per-dataset, per-megacomplex scales from a result-like object.
+
+    The mapping key is ``(dataset_name, megacomplex_label)`` and values default
+    to ``1.0`` if no scale information is available.
+    """
+
+    model = getattr(result, "model", None)
+    if model is None:
+        scheme = getattr(result, "scheme", None)
+        model = getattr(scheme, "model", None)
+    if model is None:
+        return {}
+
+    dataset_models = getattr(model, "dataset", None)
+    if not isinstance(dataset_models, Mapping):
+        return {}
+
+    parameters = _result_parameters(result)
+    scale_map: dict[tuple[str, str], float] = {}
+
+    for dataset_name, dataset_model in dataset_models.items():
+        megacomplexes = getattr(dataset_model, "megacomplex", None)
+        if not isinstance(megacomplexes, Sequence) or isinstance(megacomplexes, str | bytes):
+            continue
+
+        megacomplex_scales = getattr(dataset_model, "megacomplex_scale", None)
+        for index, megacomplex in enumerate(megacomplexes):
+            mc_label = _label_from_model_item(megacomplex)
+            if mc_label is None:
+                continue
+
+            scale_value = 1.0
+            if (
+                isinstance(megacomplex_scales, Sequence)
+                and not isinstance(megacomplex_scales, str | bytes)
+                and index < len(megacomplex_scales)
+            ):
+                scale_value = _resolve_parameter_like_value(megacomplex_scales[index], parameters)
+
+            scale_map[(str(dataset_name), mc_label)] = scale_value
+
+    return scale_map
+
+
+def _result_parameters(result: object) -> object | None:
+    optimized_parameters = getattr(result, "optimized_parameters", None)
+    if optimized_parameters is not None:
+        return optimized_parameters
+
+    scheme = getattr(result, "scheme", None)
+    return getattr(scheme, "parameters", None)
+
+
+def _label_from_model_item(item: object) -> str | None:
+    if isinstance(item, str):
+        return item
+
+    label = getattr(item, "label", None)
+    return str(label) if label is not None else None
+
+
+def _resolve_parameter_like_value(value: object, parameters: object | None) -> float:
+    # Parameter-like values from glotaran typically expose ``.value``.
+    if hasattr(value, "value"):
+        return float(value.value)  # type:ignore[attr-defined]
+
+    if isinstance(value, str):
+        if parameters is not None and hasattr(parameters, "get"):
+            try:
+                parameter_value = parameters.get(value)
+            except (AttributeError, KeyError, TypeError, ValueError):
+                return 1.0
+            if hasattr(parameter_value, "value"):
+                return float(parameter_value.value)  # type:ignore[attr-defined]
+            return float(parameter_value)
+        return 1.0
+
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 1.0
